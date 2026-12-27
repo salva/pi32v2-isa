@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT-0
 name: Set up the pi32v2 LLVM toolchain
 description: >
-  Downloads a release of jvitkauskas/pi32v2-llvm for the runner (Linux x64/arm64, Windows x64, macOS arm64/x64),
+  Downloads a release of tidelands/pi32v2-llvm for the runner (Linux x64/arm64, Windows x64, macOS arm64/x64),
   checks it against the release's SHA256SUMS, caches it and puts its bin/ on PATH.
 inputs:
   version:
@@ -10,7 +10,7 @@ inputs:
     required: true
   repository:
     description: The repository the releases are in
-    default: jvitkauskas/pi32v2-llvm
+    default: tidelands/pi32v2-llvm
   token:
     description: Token for the download (the default works for the public repository)
     default: ${{ github.token }}

@@ -84,7 +84,7 @@ mkdir -p "$scratch/results"
 git clone --recurse-submodules https://github.com/hugelton/Felucca "$scratch/Felucca"
 git clone --recurse-submodules --branch open-ble \
     https://github.com/jvitkauskas/fm1-base "$scratch/fm1-base"
-git clone --recurse-submodules https://github.com/jvitkauskas/m-bootloader "$scratch/m-bootloader"
+git clone --recurse-submodules https://github.com/tidelands/m-bootloader "$scratch/m-bootloader"
 export AC79_SDK=/path/to/fw-AC79_AIoT_SDK
 export JIELI_DOCKER=0
 ```

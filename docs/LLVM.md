@@ -1,7 +1,7 @@
 # LLVM backend
 
 An LLVM target for pi32v2 (`-triple=pi32v2`), on LLVM 23.1.5, in a fork of llvm-project: branch `pi32v2` of
-[jvitkauskas/pi32v2-llvm](https://github.com/jvitkauskas/pi32v2-llvm), a fork of llvm/llvm-project: the
+[tidelands/pi32v2-llvm](https://github.com/tidelands/pi32v2-llvm), a fork of llvm/llvm-project: the
 target's commits on top of the release tag llvmorg-23.1.5. Its instruction descriptions and assembler tables are generated from this repo's table
 and assembler by `tools/llvm/`, so the table stays the one source. This page says what exists, how it is built
 and how it is checked.
@@ -38,7 +38,7 @@ and how it is checked.
 ## Building
 
 ```sh
-git clone --branch pi32v2 https://github.com/jvitkauskas/pi32v2-llvm.git LLVM
+git clone --branch pi32v2 https://github.com/tidelands/pi32v2-llvm.git LLVM
 python3 tools/llvm/gen_td.py LLVM/llvm/lib/Target/PI32V2 --tests LLVM/llvm/test/MC   # after a table change
 cmake -G Ninja LLVM/llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_ASSERTIONS=ON \
       -DLLVM_TARGETS_TO_BUILD="" -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=PI32V2
