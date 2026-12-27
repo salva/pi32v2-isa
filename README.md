@@ -19,7 +19,7 @@ Pro uses the same chip family.
 - **This repository's assembler, linker and objdump** write and read the files JieLi's do, byte for byte: the
   FM-1 firmwares build identically with them in place of JieLi's ([docs/BUILDING-OPEN.md](docs/BUILDING-OPEN.md)).
 - **An LLVM toolchain** (clang and `ld.lld` from the fork
-  [jvitkauskas/pi32v2-llvm](https://github.com/jvitkauskas/pi32v2-llvm), its tables generated from here) builds
+  [tidelands/pi32v2-llvm](https://github.com/tidelands/pi32v2-llvm), its tables generated from here) builds
   the community firmwares from source with nothing of JieLi's, and they run on the hardware:
 
   | Firmware | Size with LLVM (with JieLi's toolchain) | On the hardware |
@@ -30,7 +30,7 @@ Pro uses the same chip family.
   | SLOOP 2.8.1 (Felucca's groovebox fork, both cores) | 563688 (567564) | FM-1: screen, keys, sound, patterns |
 
   Its output is checked against JieLi's compiler in a simulator on every change ([docs/LLVM.md](docs/LLVM.md)).
-- **Rust (proof of concept)** — [PI32V2 Rust 1.100.1-3](https://github.com/jvitkauskas/pi32v2-rust/releases/tag/pi32v2-1.100.1-3)
+- **Rust (proof of concept)** — [PI32V2 Rust 1.100.1-3](https://github.com/tidelands/pi32v2-rust/releases/tag/pi32v2-1.100.1-3)
   builds the `no_std` [FM-1 blink example](examples/fm1-blink-rust/) with the same LLVM backend.
   In the [hardware test with patched rustc 1.100.0](hw/fm1-2026-11-13-rust-1.100/), a timer interrupt blinked
   an LED and the screen showed Ferris.

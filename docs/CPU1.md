@@ -5,9 +5,9 @@ second core of this FM-1. The repository calls the boot core CPU0 and the worker
 API calls the worker `cpu2`. This is a tested setup, not a complete specification of the chip.
 
 The source facts were read from fm1-base origin/main at
-[aa2b3bc8](https://github.com/charlesvestal/fm1-base/tree/aa2b3bc8f7900cd1820947cb93ca0e8ecc4189e7)
+[aa2b3bc8](https://github.com/tidelands/fm1-base/tree/aa2b3bc8f7900cd1820947cb93ca0e8ecc4189e7)
 (include/plat.h, device/cpu2.c, device/main_fm1.c and DESIGN.md), its
-[loom-hooks merge](https://github.com/charlesvestal/fm1-base/commit/e35f7e2c6904ff1a3eed10035474c8cf089c0b88),
+[loom-hooks merge](https://github.com/tidelands/fm1-base/commit/e35f7e2c6904ff1a3eed10035474c8cf089c0b88),
 and its pinned felucca-bsp at
 [d6b8f771](https://github.com/hugelton/felucca-bsp/tree/d6b8f771795be04d77e15d72a79f474a723796d7)
 (chip/fm1_cpu1.h, fm1_cpu1_stop.h, fm1_cpu1.S, fm1_guard.h and fm1_irq.h). Those files are MPL-2.0.

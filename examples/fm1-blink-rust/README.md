@@ -7,8 +7,8 @@ count TIMER4 measured over them, the port A outputs and `RUST` to 0x01C7C000, an
 (`tools/hwtest/runapp.sh` reads the record back).
 
 To build with the prebuilt toolchains, unpack
-[PI32V2 Rust 1.100.1-3](https://github.com/jvitkauskas/pi32v2-rust/releases/tag/pi32v2-1.100.1-3) and
-[PI32V2 LLVM 23.1.8-5](https://github.com/jvitkauskas/pi32v2-llvm/releases/tag/pi32v2-23.1.8-5).
+[PI32V2 Rust 1.100.1-3](https://github.com/tidelands/pi32v2-rust/releases/tag/pi32v2-1.100.1-3) and
+[PI32V2 LLVM 23.1.8-5](https://github.com/tidelands/pi32v2-llvm/releases/tag/pi32v2-23.1.8-5).
 Use the Rust package's `bin/rustc` for `RUSTC` and the LLVM package's `bin` for `LLVM_BIN_DIR` in
 [Building the example](#building-the-example).
 
@@ -25,7 +25,7 @@ same ([hw/fm1-2026-10-25-rust](../../hw/fm1-2026-10-25-rust/README.md)).
 | `shim.c` | what Rust cannot say on pi32v2 yet: the interrupt entry (`__attribute__((interrupt))`, which calls Rust) and `cli`, `csync`, the `icfg` write |
 | `pi32v2-none.json` | the target specification (`"arch": "pi32v2"`, the LLVM data layout, `ld.lld`) |
 | `build.sh` | the build: clang for `fm1-blink`'s start-up code and the shim, cargo with `-Zbuild-std`, `ld.lld` with `fm1-blink`'s linker script, `fm1app.py` for the package |
-| `rustc/rustc-1.100.0-pi32v2.patch` | the patch to rustc 1.100.0 (MIT OR Apache-2.0, rustc's licence), the compiler changes from [3ee95ae1df](https://github.com/jvitkauskas/pi32v2-rust/commit/3ee95ae1dfc454a3eca42af41db34e356d8ff658) |
+| `rustc/rustc-1.100.0-pi32v2.patch` | the patch to rustc 1.100.0 (MIT OR Apache-2.0, rustc's licence), the compiler changes from [3ee95ae1df](https://github.com/tidelands/pi32v2-rust/commit/3ee95ae1dfc454a3eca42af41db34e356d8ff658) |
 
 ## Building patched rustc 1.100.0 from source
 
@@ -48,7 +48,7 @@ ninja -C build-rust install
 
 # Use the rustc 1.100.0 commit from the hardware test or apply the bundled patch to the source tarball.
 git clone --depth 1 --revision=3ee95ae1dfc454a3eca42af41db34e356d8ff658 \
-  https://github.com/jvitkauskas/pi32v2-rust.git rustc-1.100.0-src
+  https://github.com/tidelands/pi32v2-rust.git rustc-1.100.0-src
 #   or: curl -LO https://static.rust-lang.org/dist/rustc-1.100.0-src.tar.xz && tar xJf rustc-1.100.0-src.tar.xz
 #       (cd rustc-1.100.0-src && patch -p1 < .../examples/fm1-blink-rust/rustc/rustc-1.100.0-pi32v2.patch)
 cd rustc-1.100.0-src
