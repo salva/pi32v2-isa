@@ -7,8 +7,8 @@ count TIMER4 measured over them, the port A outputs and `RUST` to 0x01C7C000, an
 (`tools/hwtest/runapp.sh` reads the record back).
 
 To build with the prebuilt toolchains, unpack
-[PI32V2 Rust 1.100.1-3](https://github.com/tidelands/pi32v2-rust/releases/tag/pi32v2-1.100.1-3) and
-[PI32V2 LLVM 23.1.8-5](https://github.com/tidelands/pi32v2-llvm/releases/tag/pi32v2-23.1.8-5).
+[PI32V2 Rust 1.101.0-1](https://github.com/tidelands/pi32v2-rust/releases/tag/pi32v2-1.101.0-1) and
+[PI32V2 LLVM 23.1.8-6](https://github.com/tidelands/pi32v2-llvm/releases/tag/pi32v2-23.1.8-6).
 Use the Rust package's `bin/rustc` for `RUSTC` and the LLVM package's `bin` for `LLVM_BIN_DIR` in
 [Building the example](#building-the-example).
 
@@ -72,7 +72,7 @@ EOF
 Use a recent Cargo with either compiler. The script sets `RUSTC_BOOTSTRAP=1` for the `-Z` options.
 
 ```sh
-RUSTC=.../pi32v2-rust-1.100.1-3-linux-x64/bin/rustc examples/fm1-blink-rust/build.sh LLVM_BIN_DIR OUT
+RUSTC=.../pi32v2-rust-1.101.0-1-linux-x64/bin/rustc examples/fm1-blink-rust/build.sh LLVM_BIN_DIR OUT
 RUSTC=... examples/fm1-blink-rust/build.sh LLVM_BIN_DIR OUT --features autotest
 ```
 
