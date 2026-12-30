@@ -2475,10 +2475,10 @@ body = "n"
 encoding = ["00000011nnnnrrrr"]
 fields = { r = "gpr", n = { kind = "uimm", letters = "n", scale = 2, add = 2 } }
 group = "control"
-summary = "Hardware loop: run the next N bytes (2..32) as many times as the register says; the register counts down to 0."
+summary = "Repeat the next N bytes (2..32) at most 32 times. For count < 32 run count times, otherwise run (count & 31) + 1 times. Subtract the iterations from the register."
 status = "confirmed"
 sources = ["oracle", "hardware"]
-notes = "objdump prints the body after this line, indented, then a line with }. JieLi's assembler takes `rep r1 {` + body + `}` and works out N (the body's length in bytes, 2..32) itself; objdump drops the ` {` when the rep word is the last word of an enclosing rep body. [hardware] The body runs as many times as the count register says (0..7 tried), and the register is 0 afterwards; a count of 0 skips the body (0 iterations, register stays 0); the flags are those the body leaves (hw/fm1-2026-10-24-v3, hw/xiaodu-2026-12-10-copex)."
+notes = "objdump prints the body after this line, indented, then a line with }. JieLi's assembler takes `rep r1 {` + body + `}` and works out N (the body's length in bytes, 2..32) itself; objdump drops the ` {` when the rep word is the last word of an enclosing rep body. [hardware] A count of 0 skips the body; the flags are those the body leaves (hw/fm1-2026-10-24-v3, hw/xiaodu-2026-12-10-copex). Counts 32 and 63 give 1 and 32 iterations respectively, both leaving 31 (hw/fm1-2026-11-15-excprobe groups 4 and 5, fm1-edges)."
 
 [[insn.example]]
 bytes = "00 03"

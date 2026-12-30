@@ -62,12 +62,11 @@ whereas popping `pc` transferred control and advanced `sp`. The dedicated `uspn`
 normal `usp`/`ssp` banks in the ROM context, although their generic special-register interfaces continued
 to read zero. Other modes and hidden bank state remain untested [hardware].
 
-Some loads address memory relative to `npc` (`r1 = [npc + r2]`, `ld.w.npc`) [oracle]. On the FM-1 `npc` is the
-address of the instruction plus 4, rounded up to a word boundary: an instruction on a word boundary reads the
-word 4 bytes after its own address (for the 6-byte `ld.w.npc` that starts inside the instruction), and the 6-byte `ld.w.npc` at 2 mod 4
-read from its address plus 6; the sum with the offset must be word-aligned, or the chip resets
-[hardware, hw/fm1-2026-10-24-v2, `followup5-m-npc.jsonl`]. For the 4-byte `ld.w.npc.r` at 2 mod 4 the base is
-its address plus 2: there the sum is rounded down [hardware, hw/xiaodu-2026-12-10-copex].
+For FM-1 `npc`-relative word loads, round the address immediately after the instruction **down**
+to a word boundary, then add the offset. At a word-aligned PC both forms use PC + 4. At PC ≡ 2
+(mod 4), the four-byte `ld.w.npc.r` uses PC + 2 and the six-byte `ld.w.npc` uses PC + 6.
+The effective address must be word-aligned to avoid an alignment exception [hardware,
+hw/fm1-2026-10-24-v2 `followup5-m-npc.jsonl`, hw/xiaodu-2026-12-10-copex, fm1-edges].
 
 There is also a condition flag, `cc`, set directly by `cc = 0` / `cc = 1` [kagaimiq-jielie]. **Pending:**
 which instructions set and test it.
@@ -181,7 +180,10 @@ Known so far [oracle, compiler; evidence in [COMPILER.md](COMPILER.md)]:
   floating conditions are also true when an operand is NaN.
 
 - `rep` repeats the block after it: `rep r1 {` takes the count from a register, `rep 3 {` from a number
-  (1..32); the body is 2..32 bytes (1..16 words). A register that holds 0 skips the body and stays 0.
+  (1..32); the body is 2..32 bytes (1..16 words). A register count `c` below 32 runs the body
+  `c` times and leaves zero, so zero skips it. At 32 and above one `rep` runs `(c & 31) + 1`
+  times and subtracts that many from the register. For example, 32 runs once and leaves 31
+  [hardware, [groups 4–5](../hw/fm1-2026-11-15-excprobe/README.md), fm1-edges].
 - Blocks do not nest, except an `if` inside a `rep`. On the chip an `if` right after another `if`'s opener does not test
   its own condition, a `rep` in an `if` block still runs its body once when the condition is false, and a `rep` of 2
   around a `rep` of 2 runs the inner body 3 times [hardware, hw/xiaodu-2026-12-10-copex].
