@@ -125,14 +125,21 @@ peripheral read/write bits 1/3, CPU1 bits 6/8 and CPU0 bits 7/9. This is not a v
 | `0x100000` | CPU0 invalid read, including a disabled window or a page above the limit |
 | `0x200000` | CPU0 invalid write, including a disallowed active table edit |
 
-The eight write-limit ranges have separate enables for the CPUs and peripherals. A CPU0 store can
-match either the virtual range or the backing frame. This gives a dirty notification, not reliable
-write prevention.
+The eight write-limit ranges have separate enables for the CPUs and peripherals. On CPU0,
+**guard the address used by the store**. In the [isolated slot-7 test](https://github.com/salva/fm1-mmu/blob/808c76b6602bb73cb90ea90d3758aab8f3493040/mapping.md#isolated-store-and-delayed-delivery),
+V = `0x01D00080` mapped to P = `0x01C51000`. A direct store to P fired a guard on P.
+A store through V fired a guard on V but missed a guard on P alone. Both stores committed.
+
+The earlier three-alias experiment also reported `0x2000` with only the physical frame guarded.
+Its progress marker was itself a direct store inside that frame. Delayed delivery makes it
+impossible to attribute that report to the translated store. The isolated test kept markers
+outside the range [fm1-mmu]. Do not rely on one physical guard to track writes via all aliases.
 
 The separate ETM watchpoint (one per core) sees the address issued by CPU0, even on a failed
 lookup. Watching the backing frame does not catch that virtual access. On CPU0:
 
-- Enable bit 8 in `EMU_CON` (`0x01EEF0D0`). A match sets bit 8 in `EMU_MSG` (`0x01EEF0D4`),
+- For vector 1 (`ETM_CON=0x800`), enable bit 8 in `EMU_CON` (`0x01EEF0D0`).
+  A match sets bit 8 in `EMU_MSG` (`0x01EEF0D4`),
   which can accompany an MMU cause in `DBG_MSG`.
 - Clear `ETM_CON` (`0x01EEF1C0`) bits 11:9 while programming. Bit 0 enables branch tracing.
   Set address high/low at `0x01EEF1D4`/`0x01EEF1D8` and data high/low at `0x01EEF1DC`/`0x01EEF1E0`.
@@ -140,8 +147,8 @@ lookup. Watching the backing frame does not catch that virtual access. On CPU0:
   Finally set bits 11:9 to 2 for loads, 3 for stores or 4 for both.
 
 The match identifies the selected range, not the exact address within it. `WP0_PC` (`0x01EEF1E4`)
-does not reliably identify the instruction in these modes. The four instruction breakpoints per
-core are separate from ETM.
+retained the first matching PC across later hits. `ETM_CON=0x802` instead delivered vector 0
+with `EMU_MSG` clear. Both routes reported the store after it committed [fm1-mmu].
 
 ## Exception return and paging
 
@@ -152,6 +159,19 @@ can overwrite the pointer, use the zero result or commit an unrelated store befo
 `csync` does not prevent this. Neither a fixed subtraction from `reti`, the branch trace, `rete`
 nor `retx` gives a general restart site.
 
+The following CPU0 postincrement stores show why the distinction matters [fm1-mmu]:
+
+| Condition | State by vector-1 entry | Effect of returning to unchanged `reti` |
+|---|---|---|
+| Write range (`0x2000`) | Word written, cursor advanced | No retry needed for the word |
+| Absent page (`0x200`) | Word discarded, cursor advanced | Installing a mapping did not recover the word |
+
+With 24 further stores after a guarded store, the cursor had advanced 7–9 words by handler
+entry, including the first word. Even with `csync` immediately after the first store it
+advanced seven. For an absent page, saved `reti` was 16–18 **bytes** beyond the store in
+the isolated test and 22 in the paired test. These are observations for particular layouts,
+not bounds for sizing a stack guard.
+
 To rearm delivery on CPU0, save the cause and service it. With the debug lock initially closed:
 
 1. Unlock by writing `0xE7` to `DBG_WR_EN` (`0x01EEE240`).
@@ -160,6 +180,10 @@ To rearm delivery on CPU0, save the cause and service it. With the debug lock in
 4. Write `0xE7` to `DBG_WR_EN` to lock again, then `csync` before restoring context.
 
 Clearing the cause alone can leave bit 21 of `DBG_CON` set and suppress the next handler entry.
+In [paired trials](https://github.com/salva/fm1-mmu/blob/808c76b6602bb73cb90ea90d3758aab8f3493040/exceptions.md#repeated-delivery)
+with direct and translated write guards and absent-page stores, bit 18 alone or with bit 17
+restored the second entry in all six cases. Bit 17 alone or no command restored none of six.
+The second report was still late.
 
 A one-frame pager is possible with controlled accessors. Keep the address and store value live,
 provide a known retry label and leave room for delayed delivery without side effects. On a miss:
@@ -176,3 +200,9 @@ and disarm its range **without retrying**.
 
 This supports explicit data accessors with private backing storage. It does not provide transparent
 paging for arbitrary compiled code: changing the return PC cannot undo later side effects.
+
+At a known store PC there is another option. Each of the four CPU0 instruction breakpoints
+could stop a push **before** its first access. The vector-0 handler installed the missing
+entry, disabled the breakpoint and returned with unchanged `rete` via `rte`. The push then
+executed once. This tests the instruction address on every visit while armed, regardless of
+whether the page is present [fm1-mmu].
